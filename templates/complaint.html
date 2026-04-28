@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ complaint['title'] }} &middot; Team Voice{% endblock %}
+{% block content %}
+{% set u = current_user() %}
+<div class="card">
+  <div class="header-row">
+    <h1>{{ complaint['title'] }}</h1>
+    <span class="pill status-{{ complaint['status'] }}">{{ complaint['status'] }}</span>
+  </div>
+  <p class="meta">
+    <strong>Submitted by:</strong>
+    {% if complaint['is_anonymous'] %}<em>Anonymous</em>{% else %}{{ complaint['submitter_name'] }}{% endif %}
+    &middot; <strong>Category:</strong> {{ complaint['category'] }}
+    &middot; <strong>Severity:</strong> <span class="pill sev-{{ complaint['severity'] }}">{{ complaint['severity'] }}</span>
+    &middot; <strong>At:</strong> {{ complaint['created_at'] }}
+  </p>
+
+  {% if complaint['body'] %}
+    <div class="body">{{ complaint['body'] }}</div>
+  {% endif %}
+
+  {% if attachments %}
+    <h2>Attachments</h2>
+    <div class="attachments">
+      {% for a in attachments %}
+        <figure>
+          <a href="{{ url_for('uploads', filename=a['file_path']) }}" target="_blank">
+            <img src="{{ url_for('uploads', filename=a['file_path']) }}" alt="attachment">
+          </a>
+          <figcaption class="muted">{{ a['source'] }} &middot; {{ a['mime_type'] }}</figcaption>
+        </figure>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Action log</h2>
+  {% if actions %}
+    <ol class="timeline">
+      {% for a in actions %}
+        <li>
+          <div><strong>{{ a['display_name'] }}</strong> &rarr;
+            <span class="pill status-{{ a['new_status'] }}">{{ a['new_status'] }}</span>
+            <span class="muted">{{ a['created_at'] }}</span>
+          </div>
+          <div class="note">{{ a['note'] }}</div>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="muted">No actions yet.</p>
+  {% endif %}
+
+  {% if u['role'] == 'lead' %}
+    <h3>Record an action</h3>
+    <form method="post">
+      <label>New status
+        <select name="new_status" required>
+          {% for s in STATUSES %}
+            <option value="{{ s }}" {% if s == complaint['status'] %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Note (what did you do, decide, or commit to?)
+        <textarea name="note" rows="4" required placeholder="e.g. Met with the submitter, agreed to redistribute the on-call rota, follow-up on Friday."></textarea>
+      </label>
+      <button type="submit" class="primary">Save action</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

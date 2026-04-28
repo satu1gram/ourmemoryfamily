@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Inbox &middot; Team Voice{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Inbox</h1>
+  <p class="muted">Sorted by severity, then most recent. Click a row to open and record an action.</p>
+
+  <form method="get" class="filters">
+    <label>Status
+      <select name="status">
+        <option value="">all</option>
+        {% for s in STATUSES %}<option value="{{ s }}" {% if f_status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Category
+      <select name="category">
+        <option value="">all</option>
+        {% for c in CATEGORIES %}<option value="{{ c }}" {% if f_category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Severity
+      <select name="severity">
+        <option value="">all</option>
+        {% for s in SEVERITIES %}<option value="{{ s }}" {% if f_severity == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">Filter</button>
+    <a href="{{ url_for('inbox') }}" class="muted">reset</a>
+  </form>
+
+  {% if complaints %}
+    <table class="table">
+      <thead>
+        <tr><th>Title</th><th>Submitter</th><th>Category</th><th>Severity</th><th>Status</th><th>Created</th></tr>
+      </thead>
+      <tbody>
+        {% for c in complaints %}
+          <tr>
+            <td><a href="{{ url_for('complaint_detail', complaint_id=c['id']) }}">{{ c['title'] }}</a></td>
+            <td>{% if c['is_anonymous'] %}<em>Anonymous</em>{% else %}{{ c['submitter_name'] }}{% endif %}</td>
+            <td>{{ c['category'] }}</td>
+            <td><span class="pill sev-{{ c['severity'] }}">{{ c['severity'] }}</span></td>
+            <td><span class="pill status-{{ c['status'] }}">{{ c['status'] }}</span></td>
+            <td>{{ c['created_at'] }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No complaints match those filters.</p>
+  {% endif %}
+</div>
+{% endblock %}

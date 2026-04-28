@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Trends &middot; Team Voice{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Trends</h1>
+  <p class="muted">{{ total }} complaints total. Use this dashboard to spot recurring themes — high-frequency categories usually point at systemic issues, not individuals.</p>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-value">{{ avg_ack_hours if avg_ack_hours is not none else '—' }}</div>
+      <div class="kpi-label">Avg hours to acknowledge</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-value">{{ avg_res_hours if avg_res_hours is not none else '—' }}</div>
+      <div class="kpi-label">Avg hours to resolve</div>
+    </div>
+  </div>
+
+  <div class="charts">
+    <div><h3>By category</h3><canvas id="catChart"></canvas></div>
+    <div><h3>By severity</h3><canvas id="sevChart"></canvas></div>
+    <div><h3>Status (last 90 days)</h3><canvas id="statusChart"></canvas></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  const catLabels = {{ cat_labels | tojson }};
+  const catValues = {{ cat_values | tojson }};
+  const sevLabels = {{ sev_labels | tojson }};
+  const sevValues = {{ sev_values | tojson }};
+  const statusLabels = {{ status_labels | tojson }};
+  const statusValues = {{ status_values | tojson }};
+
+  new Chart(document.getElementById('catChart'), {
+    type: 'bar',
+    data: { labels: catLabels, datasets: [{ label: 'Complaints', data: catValues }] },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+  new Chart(document.getElementById('sevChart'), {
+    type: 'bar',
+    data: { labels: sevLabels, datasets: [{ label: 'Complaints', data: sevValues }] },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+  new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: { labels: statusLabels, datasets: [{ data: statusValues }] },
+    options: { responsive: true }
+  });
+</script>
+{% endblock %}

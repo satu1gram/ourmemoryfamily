@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}My complaints &middot; Team Voice{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="header-row">
+    <h1>My complaints</h1>
+    <a class="primary button" href="{{ url_for('submit') }}">+ New complaint</a>
+  </div>
+  <p class="muted">Anonymous submissions are not listed here, by design.</p>
+
+  {% if complaints %}
+    <table class="table">
+      <thead>
+        <tr><th>Title</th><th>Category</th><th>Severity</th><th>Status</th><th>Submitted</th></tr>
+      </thead>
+      <tbody>
+        {% for c in complaints %}
+          <tr>
+            <td><a href="{{ url_for('complaint_detail', complaint_id=c['id']) }}">{{ c['title'] }}</a></td>
+            <td>{{ c['category'] }}</td>
+            <td><span class="pill sev-{{ c['severity'] }}">{{ c['severity'] }}</span></td>
+            <td><span class="pill status-{{ c['status'] }}">{{ c['status'] }}</span></td>
+            <td>{{ c['created_at'] }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">You haven't submitted any complaints yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

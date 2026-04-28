@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Submit a complaint &middot; Team Voice{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Submit a complaint</h1>
+  <p class="muted">
+    Type your concern, drop in screenshots, or paste a screenshot directly with
+    Ctrl/&#8984;+V anywhere on this form. Your lead will acknowledge it and
+    record the action taken.
+  </p>
+
+  <form method="post" enctype="multipart/form-data" id="complaint-form">
+    <label>Title
+      <input type="text" name="title" required maxlength="200" placeholder="Short summary">
+    </label>
+
+    <div class="row">
+      <label>Category
+        <select name="category" required>
+          <option value="" disabled selected>Choose…</option>
+          {% for c in CATEGORIES %}
+            <option value="{{ c }}">{{ c }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Severity
+        <select name="severity" required>
+          <option value="" disabled selected>Choose…</option>
+          {% for s in SEVERITIES %}
+            <option value="{{ s }}">{{ s }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+
+    <label>Details
+      <textarea name="body" rows="6" placeholder="What happened? When? Who was involved? What outcome do you want?"></textarea>
+    </label>
+
+    <label class="file">Attach images (PNG, JPEG, WebP, GIF — up to 5 files, 5 MB each)
+      <input type="file" name="attachments" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+    </label>
+
+    <div id="paste-zone">
+      <strong>Paste a screenshot:</strong>
+      press Ctrl/&#8984;+V anywhere on this page.
+      <ul id="paste-list"></ul>
+    </div>
+
+    <label class="checkbox">
+      <input type="checkbox" name="anonymous">
+      Submit anonymously
+      <span class="muted">(your lead won't see your name; you also won't see status updates)</span>
+    </label>
+
+    <button type="submit" class="primary">Submit complaint</button>
+  </form>
+</div>
+
+<script>
+  // Paste-from-clipboard handler: pasted images are appended to a hidden input
+  // named "pasted" via a DataTransfer container, so they ride along with the
+  // normal multipart submit.
+  (function () {
+    var form = document.getElementById('complaint-form');
+    var list = document.getElementById('paste-list');
+
+    var pastedInput = document.createElement('input');
+    pastedInput.type = 'file';
+    pastedInput.name = 'pasted';
+    pastedInput.multiple = true;
+    pastedInput.style.display = 'none';
+    form.appendChild(pastedInput);
+
+    var bag = new DataTransfer();
+
+    document.addEventListener('paste', function (e) {
+      var items = (e.clipboardData || {}).items || [];
+      var added = 0;
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        if (it.kind === 'file' && it.type.indexOf('image/') === 0) {
+          var blob = it.getAsFile();
+          if (!blob) continue;
+          var ext = (blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+          var file = new File([blob], 'pasted-' + Date.now() + '-' + i + '.' + ext,
+                              { type: blob.type });
+          bag.items.add(file);
+          added++;
+          var li = document.createElement('li');
+          li.textContent = file.name + ' (' + Math.round(blob.size / 1024) + ' KB)';
+          list.appendChild(li);
+        }
+      }
+      if (added > 0) {
+        pastedInput.files = bag.files;
+        e.preventDefault();
+      }
+    });
+  })();
+</script>
+{% endblock %}
